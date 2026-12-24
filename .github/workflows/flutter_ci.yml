@@ -1,0 +1,54 @@
+name: Flutter Android CI & APK Build
+
+on:
+  push:
+    branches: [ main, dev ]
+    paths:
+      - 'mobile_app/**'
+      - '.github/workflows/flutter_ci.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'mobile_app/**'
+  workflow_dispatch:
+
+jobs:
+  analyze_test_and_build_apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile_app
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install Flutter packages
+        run: flutter pub get
+
+      - name: Static analysis
+        run: flutter analyze --fatal-infos
+
+      - name: Run unit and widget tests
+        run: flutter test
+
+      - name: Build Android APK
+        run: flutter build apk --release --dart-define=API_BASE_URL=${{ vars.RENDER_BACKEND_URL || 'https://your-birthday-site.onrender.com' }}
+
+      - name: Upload Release APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: birthday-surprise-android-apk
+          path: mobile_app/build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14
