@@ -216,7 +216,7 @@ This repository includes a ready-to-use `render.yaml` Blueprint so you can deplo
 2. On [https://render.com](https://render.com), click **New + → Web Service** (or **New + → Blueprint** to use `render.yaml` automatically).
 3. If configuring manually:
    - **Runtime:** `Node`
-   - **Build Command:** `cd frontend && npm install && npm run build && cd ../backend && npm install`
+   - **Build Command:** `cd frontend && npm install --include=dev && npm run build && cd ../backend && npm install --omit=dev`
    - **Start Command:** `cd backend && npm start`
    - **Environment Variables:**
      - `NODE_ENV` = `production`
