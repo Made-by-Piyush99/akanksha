@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:workmanager/workmanager.dart';
 import '../config/app_config.dart';
@@ -11,6 +12,7 @@ const String _channelName = 'Birthday Surprise Alerts';
 @pragma('vm:entry-point')
 void callbackDispatcher() {
   Workmanager().executeTask((task, inputData) async {
+    WidgetsFlutterBinding.ensureInitialized();
     if (task != notificationSyncTask) return Future.value(true);
     try {
       final cache = await LocalCacheService.init();
