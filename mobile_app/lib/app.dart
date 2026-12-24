@@ -17,7 +17,7 @@ class BirthdaySurpriseApp extends ConsumerWidget {
     final seedColor = AppTheme.parseHexColor(seedHex);
 
     return MaterialApp.router(
-      title: 'Birthday Surprise',
+      title: 'Rani Birthday',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(seedColor: seedColor),
       darkTheme: AppTheme.dark(seedColor: seedColor),

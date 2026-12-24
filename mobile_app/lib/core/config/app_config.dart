@@ -7,7 +7,7 @@ import '../storage/local_cache_service.dart';
 class AppConfig {
   static const String defaultBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'https://your-birthday-site.onrender.com',
+    defaultValue: 'https://birthday-surprise-l8rb.onrender.com',
   );
 
   static String getBaseUrl(LocalCacheService cache) {

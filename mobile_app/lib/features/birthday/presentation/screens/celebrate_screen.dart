@@ -70,7 +70,7 @@ class _CelebrateScreenState extends ConsumerState<CelebrateScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Birthday Surprise'),
+        title: const Text('Rani Birthday'),
         actions: [
           IconButton(
             tooltip: 'Open Full Web Celebration',

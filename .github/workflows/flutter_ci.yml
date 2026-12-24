@@ -44,11 +44,11 @@ jobs:
         run: flutter test
 
       - name: Build Android APK
-        run: flutter build apk --release --dart-define=API_BASE_URL=${{ vars.RENDER_BACKEND_URL || 'https://your-birthday-site.onrender.com' }}
+        run: flutter build apk --release --dart-define=API_BASE_URL=${{ vars.RENDER_BACKEND_URL || 'https://birthday-surprise-l8rb.onrender.com' }}
 
       - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: birthday-surprise-android-apk
+          name: rani-birthday-apk
           path: mobile_app/build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
