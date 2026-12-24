@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.birthdaysurprise.app"
-    compileSdk = 34
+    compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -22,7 +22,7 @@ android {
     defaultConfig {
         applicationId = "com.birthdaysurprise.app"
         minSdk = 24
-        targetSdk = 34
+        targetSdk = flutter.targetSdkVersion
         versionCode = 1
         versionName = "1.0.0"
         multiDexEnabled = true
