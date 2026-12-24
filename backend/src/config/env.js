@@ -26,10 +26,17 @@ if (!sessionSecret || sessionSecret.includes('replace-with')) {
 }
 
 const rawOrigins = process.env.CORS_ORIGINS || 'http://localhost:5173,http://127.0.0.1:5173';
-const corsOrigins = rawOrigins
-  .split(',')
-  .map((s) => s.trim())
-  .filter(Boolean);
+const corsOrigins = [
+  ...new Set([
+    ...rawOrigins
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean),
+    ...(process.env.RENDER_EXTERNAL_URL
+      ? [process.env.RENDER_EXTERNAL_URL.replace(/\/+$/, '')]
+      : []),
+  ]),
+];
 
 const resolveBackendPath = (targetPath, fallback) => {
   const chosen = targetPath || fallback;

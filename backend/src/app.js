@@ -37,18 +37,22 @@ export function createApp() {
   );
 
   app.use(
-    cors({
-      origin(origin, callback) {
-        // Allow requests with no Origin header (curl, native Android app, health checks)
-        if (!origin) return callback(null, true);
-        if (env.corsOrigins.includes(origin)) {
-          return callback(null, true);
-        }
-        return callback(new Error('Not allowed by CORS'));
-      },
-      credentials: true,
-      methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
+    cors((req, callback) => {
+      const origin = req.get('origin');
+      const host = req.get('host');
+      const isSameHost =
+        Boolean(host) &&
+        (origin === `https://${host}` || origin === `http://${host}`);
+
+      if (!origin || isSameHost || env.corsOrigins.includes(origin)) {
+        return callback(null, {
+          origin: true,
+          credentials: true,
+          methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+          allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token'],
+        });
+      }
+      return callback(new Error('Not allowed by CORS'));
     })
   );
 
