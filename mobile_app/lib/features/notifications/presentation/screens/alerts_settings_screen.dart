@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/providers/app_providers.dart';
-import '../../birthday/presentation/controllers/birthday_controller.dart';
-import '../../notes/presentation/controllers/notes_controller.dart';
+import '../../../birthday/presentation/controllers/birthday_controller.dart';
+import '../../../notes/presentation/controllers/notes_controller.dart';
 import '../controllers/notifications_controller.dart';
 
 class AlertsSettingsScreen extends ConsumerStatefulWidget {
@@ -91,7 +91,7 @@ class _AlertsSettingsScreenState extends ConsumerState<AlertsSettingsScreen> {
                               final url = _urlCtrl.text.trim();
                               if (!url.startsWith('http')) return;
                               await cache.setCustomBaseUrl(url);
-                              await Future.wait([
+                              await Future.wait<void>([
                                 ref
                                     .read(birthdayControllerProvider.notifier)
                                     .refresh(),

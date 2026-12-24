@@ -54,9 +54,9 @@ void callbackDispatcher() {
           await cache.setLastSeenNotificationId(maxId);
         }
       }
-      return Future.value(true);
+      return true;
     } catch (_) {
-      return Future.value(true);
+      return true;
     }
   });
 }
