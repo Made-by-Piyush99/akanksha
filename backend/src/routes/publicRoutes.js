@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { AppError, asyncHandler } from '../utils/errors.js';
-import { noteSchema, publicWishSchema } from '../utils/validators.js';
+import { noteSchema, publicWishSchema, unlockPinSchema } from '../utils/validators.js';
 import {
   createAppNote,
   createPublicWish,
@@ -14,6 +14,7 @@ import {
   getPublicTheme,
   getPublicWishes,
   updateAppNote,
+  verifyLockPin,
 } from '../services/birthdayService.js';
 
 export const publicRouter = Router();
@@ -45,6 +46,30 @@ const noteRateLimiter = rateLimit({
     },
   },
 });
+
+const unlockRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    error: {
+      code: 'RATE_LIMITED',
+      message: 'Bahut saari tries ho gayi — ek minute baad hint dekh kar try karo!',
+    },
+  },
+});
+
+publicRouter.post(
+  '/unlock',
+  unlockRateLimiter,
+  asyncHandler(async (req, res) => {
+    const { pin } = unlockPinSchema.parse(req.body);
+    const result = await verifyLockPin(pin);
+    res.json({ success: true, data: result });
+  })
+);
 
 publicRouter.get(
   '/birthday',

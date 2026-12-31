@@ -1,154 +1,164 @@
 import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Mail, MailOpen, Heart } from 'lucide-react';
+import { MailOpen } from 'lucide-react';
+import { BowDivider, StickerBadge, WashiTape, WaxSeal } from './CuteDoodles';
 
-export function LetterSection({ letter, personName, stickerUrl, showBearGifs = true, animationPreset }) {
+export function LetterSection({
+  letter,
+  personName,
+  stickerUrl,
+  showBearGifs = true,
+  animationPreset,
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const shouldReduceMotion = useReducedMotion();
   const resolvedSticker = stickerUrl || '/bears/bear-letter.gif';
 
   return (
-    <section aria-labelledby="letter-heading" className="mx-auto max-w-3xl px-6 py-16 sm:py-20">
-      <div className="mb-10 text-center">
-        <p
-          className="mb-2 text-xs font-semibold uppercase tracking-[0.2em]"
-          style={{ color: 'var(--brand-primary)' }}
-        >
-          Heartfelt Words
-        </p>
-        <h2 id="letter-heading" className="font-display text-3xl font-semibold sm:text-5xl">
-          A Personal Letter
-        </h2>
-      </div>
+    <section
+      id="letter"
+      aria-labelledby="letter-heading"
+      className="border-b"
+      style={{ borderColor: 'var(--brand-border)' }}
+    >
+      <div className="mx-auto max-w-4xl px-5 py-14 sm:px-8 sm:py-22">
+        <div className="mb-10 text-center">
+          <StickerBadge icon="heart" className="mb-3">
+            04 / Correspondence
+          </StickerBadge>
+          <h2 id="letter-heading" className="font-display text-4xl font-medium sm:text-6xl">
+            A Private <span className="italic font-normal">Letter</span>
+          </h2>
+          <BowDivider className="mt-4" />
+        </div>
 
-      <AnimatePresence mode="wait">
-        {!isOpen ? (
-          <motion.div
-            key="closed-envelope"
-            initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.96 }}
-            transition={{ duration: 0.4 }}
-            className="mx-auto max-w-lg"
-          >
-            <button
-              type="button"
-              onClick={() => setIsOpen(true)}
-              aria-label={`Open personal letter for ${personName}`}
-              className="group relative flex w-full cursor-pointer flex-col items-center overflow-hidden rounded-3xl border px-8 py-14 text-center shadow-lg transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
-              style={{
-                backgroundColor: 'var(--brand-surface)',
-                borderColor: 'var(--brand-border)',
-              }}
+        <AnimatePresence mode="wait">
+          {!isOpen ? (
+            <motion.div
+              key="closed-envelope"
+              initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.97 }}
+              transition={{ duration: 0.35 }}
+              className="mx-auto max-w-md"
             >
-              {/* Decorative envelope flap lines */}
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 400 120"
-                className="pointer-events-none absolute inset-x-0 top-0 w-full opacity-35"
-                preserveAspectRatio="none"
-              >
-                <path
-                  d="M0,0 L200,98 L400,0"
-                  fill="none"
-                  stroke="var(--brand-primary)"
-                  strokeWidth="2"
-                />
-              </svg>
-
-              {/* Cute Bear Hugging Envelope or Wax Seal */}
-              {showBearGifs ? (
-                <motion.img
-                  src={resolvedSticker}
-                  alt="Cute bear holding love letter"
-                  loading="lazy"
-                  animate={shouldReduceMotion ? undefined : animationPreset?.stickerAnimate}
-                  transition={animationPreset?.stickerTransition}
-                  className="relative z-10 mb-3 h-28 w-28 object-contain transition-transform group-hover:scale-105 sm:h-32 sm:w-32"
-                />
-              ) : (
-                <div
-                  className="relative z-10 mb-5 flex h-16 w-16 items-center justify-center rounded-full shadow-md transition-transform group-hover:scale-110"
-                  style={{
-                    backgroundColor: 'var(--brand-primary)',
-                    color: 'var(--brand-on-primary)',
-                  }}
+              <div className="keepsake-card relative rounded-3xl p-2.5">
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(true)}
+                  aria-label={`Open personal letter for ${personName}`}
+                  className="group relative flex w-full cursor-pointer flex-col items-center overflow-hidden rounded-2xl border border-dashed px-6 py-12 text-center transition-colors hover:border-[var(--brand-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:px-8 sm:py-14"
+                  style={{ borderColor: 'var(--brand-border-accent, var(--brand-border))' }}
                 >
-                  <Mail className="h-7 w-7" aria-hidden="true" />
-                </div>
-              )}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 400 110"
+                    className="pointer-events-none absolute inset-x-0 top-0 w-full opacity-35"
+                    preserveAspectRatio="none"
+                  >
+                    <path
+                      d="M0,0 L200,92 L400,0"
+                      fill="var(--brand-soft)"
+                      stroke="var(--brand-primary)"
+                      strokeWidth="1.2"
+                    />
+                  </svg>
 
-              <p className="font-display text-2xl font-semibold">For {personName}</p>
-              <p className="mt-2 text-sm" style={{ color: 'var(--brand-muted)' }}>
-                Click or tap to break the seal and read your letter
-              </p>
+                  {/* Cute Heart Wax Seal on envelope flap */}
+                  <div className="relative z-10 mt-6 mb-3 transition-transform duration-300 group-hover:scale-110">
+                    <WaxSeal size={54} />
+                  </div>
 
-              <span
-                className="mt-6 inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold"
-                style={{
-                  backgroundColor: 'var(--brand-soft)',
-                  color: 'var(--brand-primary)',
-                }}
-              >
-                Open Letter
-              </span>
-            </button>
-          </motion.div>
-        ) : (
-          <motion.article
-            key="open-letter"
-            initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: shouldReduceMotion ? 0 : 12 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-            className="relative rounded-3xl border p-8 shadow-xl sm:p-12"
-            style={{
-              backgroundColor: 'var(--brand-surface)',
-              borderColor: 'var(--brand-border)',
-            }}
-          >
-            <div className="mb-6 flex items-center justify-between gap-4 border-b pb-5" style={{ borderColor: 'var(--brand-border)' }}>
-              <div className="flex items-center gap-3">
-                <span
-                  className="flex h-10 w-10 items-center justify-center rounded-xl"
-                  style={{ backgroundColor: 'var(--brand-soft)', color: 'var(--brand-primary)' }}
-                >
-                  <MailOpen className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <h3 className="font-display text-2xl font-semibold sm:text-3xl">
-                  {letter?.heading || 'A Note For You'}
-                </h3>
+                  {showBearGifs && (
+                    <motion.img
+                      src={resolvedSticker}
+                      alt="Cute bear holding love letter"
+                      loading="lazy"
+                      animate={shouldReduceMotion ? undefined : animationPreset?.stickerAnimate}
+                      transition={animationPreset?.stickerTransition}
+                      className="relative z-10 mb-3 h-20 w-20 object-contain sm:h-24 sm:w-24"
+                    />
+                  )}
+
+                  <span className="editorial-label mb-1.5 text-[10px]" style={{ color: 'var(--brand-muted)' }}>
+                    Sealed with love
+                  </span>
+                  <p className="font-display text-3xl font-medium italic">For {personName}</p>
+                  <span
+                    className="mt-6 inline-flex min-h-11 items-center rounded-full px-7 py-2.5 editorial-label text-[10px] shadow-[0_8px_20px_-10px_rgba(178,58,82,0.5)] transition group-hover:opacity-90"
+                    style={{
+                      backgroundColor: 'var(--brand-primary)',
+                      color: 'var(--brand-on-primary)',
+                    }}
+                  >
+                    Break Seal &amp; Read ♡
+                  </span>
+                </button>
               </div>
-
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                className="cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold transition hover:opacity-80 focus-visible:outline-none focus-visible:ring-2"
-                style={{
-                  borderColor: 'var(--brand-border)',
-                  color: 'var(--brand-muted)',
-                }}
-              >
-                Fold Envelope
-              </button>
-            </div>
-
-            <div
-              className="whitespace-pre-line text-base leading-8 sm:text-lg"
-              style={{ color: 'var(--brand-ink)' }}
+            </motion.div>
+          ) : (
+            <motion.article
+              key="open-letter"
+              initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="keepsake-card relative rounded-3xl p-2.5"
             >
-              {letter?.body}
-            </div>
+              <WashiTape
+                color="rose"
+                rotate={-4}
+                className="absolute -top-3 left-8 z-20"
+              />
+              <div
+                className="rounded-2xl border border-dashed px-6 py-9 sm:px-12 sm:py-12"
+                style={{ borderColor: 'var(--brand-border-accent, var(--brand-border))' }}
+              >
+                <div
+                  className="mb-7 flex flex-wrap items-center justify-between gap-3 border-b pb-5"
+                  style={{ borderColor: 'var(--brand-border)' }}
+                >
+                  <div className="flex items-center gap-3">
+                    <MailOpen className="h-5 w-5" style={{ color: 'var(--brand-primary)' }} aria-hidden="true" />
+                    <h3 className="font-display text-2xl font-medium italic sm:text-3xl">
+                      {letter?.heading || 'A Note For You'}
+                    </h3>
+                  </div>
 
-            <div className="mt-8 flex items-center justify-end gap-2 border-t pt-6" style={{ borderColor: 'var(--brand-border)' }}>
-              <Heart className="h-4 w-4" style={{ color: 'var(--brand-primary)' }} aria-hidden="true" />
-              <p className="font-display text-lg font-medium italic">
-                From: {letter?.senderName || 'With Love'}
-              </p>
-            </div>
-          </motion.article>
-        )}
-      </AnimatePresence>
+                  <button
+                    type="button"
+                    onClick={() => setIsOpen(false)}
+                    className="min-h-9 cursor-pointer rounded-full border px-4 py-1.5 editorial-label text-[10px] opacity-80 transition hover:opacity-100"
+                    style={{
+                      borderColor: 'var(--brand-border)',
+                      color: 'var(--brand-ink)',
+                    }}
+                  >
+                    Fold Back
+                  </button>
+                </div>
+
+                <div
+                  className="editorial-dropcap whitespace-pre-line font-display text-xl leading-[1.75] sm:text-2xl"
+                  style={{ color: 'var(--brand-ink)' }}
+                >
+                  {letter?.body}
+                </div>
+
+                <div
+                  className="mt-9 flex flex-wrap items-center justify-between gap-4 border-t pt-6"
+                  style={{ borderColor: 'var(--brand-border)' }}
+                >
+                  <WaxSeal size={36} />
+                  <p className="font-display text-2xl italic" style={{ color: 'var(--brand-primary)' }}>
+                    From: {letter?.senderName || 'With Love'}
+                  </p>
+                </div>
+              </div>
+            </motion.article>
+          )}
+        </AnimatePresence>
+      </div>
     </section>
   );
 }

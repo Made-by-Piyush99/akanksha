@@ -189,4 +189,14 @@ export async function runMigrations() {
     "TEXT NOT NULL DEFAULT 'stars-hearts'"
   );
   await ensureColumn('birthday_settings', 'custom_stickers', "TEXT NOT NULL DEFAULT '{}'");
+  await ensureColumn('birthday_settings', 'lock_enabled', 'INTEGER NOT NULL DEFAULT 1');
+  await ensureColumn('birthday_settings', 'lock_pin_hash', "TEXT NOT NULL DEFAULT ''");
+  await ensureColumn(
+    'birthday_settings',
+    'lock_hint',
+    "TEXT NOT NULL DEFAULT 'Akanksha ki birthday date (DDMM — e.g. 0701)'"
+  );
+  await ensureColumn('birthday_settings', 'open_when_json', "TEXT NOT NULL DEFAULT ''");
+  await ensureColumn('birthday_settings', 'wheel_prizes_json', "TEXT NOT NULL DEFAULT ''");
+  await ensureColumn('birthday_settings', 'gift_boxes_json', "TEXT NOT NULL DEFAULT ''");
 }

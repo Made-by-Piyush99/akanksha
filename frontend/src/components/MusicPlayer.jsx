@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Music, Pause, Play } from 'lucide-react';
+import { Pause, Play } from 'lucide-react';
 import { resolveMediaUrl } from '../lib/api';
 
 export function MusicPlayer({ music, autoStartSignal = 0 }) {
@@ -33,9 +33,7 @@ export function MusicPlayer({ music, autoStartSignal = 0 }) {
         setAudioError(false);
         setIsPlaying(true);
       })
-      .catch(() => {
-        setIsPlaying(false);
-      });
+      .catch(() => setIsPlaying(false));
   }, [autoStartSignal, visible, music?.autoplayOnOpen, targetVolume]);
 
   if (!visible) return null;
@@ -61,7 +59,7 @@ export function MusicPlayer({ music, autoStartSignal = 0 }) {
   };
 
   return (
-    <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-40">
+    <div className="fixed bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+4.85rem)] right-[max(0.85rem,env(safe-area-inset-right))] z-40 md:bottom-[max(1rem,env(safe-area-inset-bottom))]">
       <audio
         ref={audioRef}
         src={audioUrl}
@@ -78,9 +76,9 @@ export function MusicPlayer({ music, autoStartSignal = 0 }) {
         onClick={togglePlay}
         aria-pressed={isPlaying}
         aria-label={isPlaying ? `Pause ${music.title}` : `Play ${music.title}`}
-        className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full border px-4 py-2 text-sm font-semibold shadow-lg backdrop-blur-md transition hover:scale-[1.02] focus-visible:outline-none focus-visible:ring-2"
+        className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full border py-1.5 pl-1.5 pr-4 shadow-[0_8px_22px_rgba(43,31,28,0.14)] backdrop-blur-lg transition hover:border-[var(--brand-primary)] focus-visible:outline-none focus-visible:ring-2"
         style={{
-          backgroundColor: 'var(--brand-surface)',
+          backgroundColor: 'color-mix(in srgb, var(--brand-surface) 92%, transparent)',
           borderColor: 'var(--brand-border)',
           color: 'var(--brand-ink)',
         }}
@@ -92,12 +90,11 @@ export function MusicPlayer({ music, autoStartSignal = 0 }) {
             color: 'var(--brand-on-primary)',
           }}
         >
-          {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 translate-x-0.5" />}
+          {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 translate-x-0.5" />}
         </span>
-        <span className="max-w-[140px] truncate">
-          {audioError ? 'Audio unavailable' : music.title || 'Birthday Music'}
+        <span className="editorial-label max-w-[115px] truncate text-[10px]">
+          {audioError ? 'Audio off' : music.title || 'Soundtrack'}
         </span>
-        <Music className="h-4 w-4 opacity-60" aria-hidden="true" />
       </button>
     </div>
   );

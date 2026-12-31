@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Flame, RotateCcw, Sparkles } from 'lucide-react';
+import { Flame, RotateCcw } from 'lucide-react';
+import { BowDivider, StickerBadge } from './CuteDoodles';
 
 const CANDLE_COUNT = 5;
 
@@ -23,6 +24,9 @@ export function CakeSection({
 
   const blowCandle = (index) => {
     if (!litCandles[index]) return;
+    if (typeof navigator !== 'undefined' && navigator.vibrate) {
+      navigator.vibrate(14);
+    }
     const next = [...litCandles];
     next[index] = false;
     setLitCandles(next);
@@ -37,184 +41,178 @@ export function CakeSection({
   };
 
   return (
-    <section aria-labelledby="cake-heading" className="mx-auto max-w-4xl px-6 py-16 sm:py-20">
-      <div
-        className="rounded-3xl border p-8 text-center shadow-sm sm:p-12"
-        style={{
-          backgroundColor: 'var(--brand-surface)',
-          borderColor: 'var(--brand-border)',
-        }}
-      >
-        {showBearGifs && (
-          <motion.div
-            animate={shouldReduceMotion ? undefined : animationPreset?.stickerAnimate}
-            transition={animationPreset?.stickerTransition}
-            className="mx-auto mb-2 flex justify-center"
-          >
-            <img
-              src={resolvedSticker}
-              alt="Cute bears celebrating with cake"
-              loading="lazy"
-              className="h-28 w-28 object-contain sm:h-32 sm:w-32"
-            />
-          </motion.div>
-        )}
-        <p
-          className="mb-2 text-xs font-semibold uppercase tracking-[0.2em]"
-          style={{ color: 'var(--brand-primary)' }}
-        >
-          Make A Wish
-        </p>
-        <h2 id="cake-heading" className="font-display mb-3 text-3xl font-semibold sm:text-4xl">
-          Blow Out the Candles
-        </h2>
-        <p className="mb-8 text-sm sm:text-base" style={{ color: 'var(--brand-muted)' }}>
-          {allBlown
-            ? 'All candles are blown out!'
-            : `Click or tap each glowing candle (${remaining} left) to blow it out — no microphone needed.`}
-        </p>
+    <section
+      id="cake"
+      aria-labelledby="cake-heading"
+      className="border-b"
+      style={{ borderColor: 'var(--brand-border)' }}
+    >
+      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-5 py-14 sm:px-8 sm:py-22 lg:grid-cols-12">
+        {/* Left Narrative */}
+        <div className="text-center lg:col-span-5 lg:text-left">
+          <StickerBadge icon="sparkle" className="mb-3">
+            05 / Make A Wish
+          </StickerBadge>
+          <h2 id="cake-heading" className="font-display mb-3 text-4xl font-medium sm:text-5xl">
+            Blow out the <span className="italic font-normal">candles.</span>
+          </h2>
+          <p className="mx-auto mb-6 max-w-md text-sm leading-relaxed sm:text-base lg:mx-0" style={{ color: 'var(--brand-muted)' }}>
+            {allBlown
+              ? 'Every flame has been wished away — may the year ahead be as sweet as this cake ♡'
+              : `Tap each lit candle (${remaining} left) to make your birthday wish.`}
+          </p>
 
-        {/* Interactive Cake */}
-        <div className="mx-auto flex max-w-sm flex-col items-center py-4">
-          {/* Candles Row */}
-          <div className="relative z-10 -mb-2 flex items-end justify-center gap-3.5 sm:gap-7">
-            {litCandles.map((isLit, idx) => (
+          {allBlown ? (
+            <div
+              className="keepsake-card rounded-2xl border border-dashed p-5 text-left"
+              style={{ borderColor: 'var(--brand-border-accent, var(--brand-border))' }}
+            >
+              <span className="editorial-label mb-1.5 block text-[10px]" style={{ color: 'var(--brand-primary)' }}>
+                Wish Sealed ♡
+              </span>
+              <p className="font-display text-xl italic leading-relaxed" style={{ color: 'var(--brand-ink)' }}>
+                {cakeWishMessage
+                  ? cakeWishMessage
+                  : `May every dream you whispered come true this year, ${personName}.`}
+              </p>
               <button
-                key={idx}
                 type="button"
-                onClick={() => blowCandle(idx)}
-                aria-label={
-                  isLit
-                    ? `Candle ${idx + 1}, lit. Click to blow out.`
-                    : `Candle ${idx + 1}, blown out.`
-                }
-                aria-pressed={!isLit}
-                className="group relative flex cursor-pointer flex-col items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-4"
+                onClick={relightAll}
+                className="mt-4 inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-5 py-2 editorial-label text-[10px] transition hover:bg-[var(--brand-primary)] hover:text-[var(--brand-on-primary)]"
+                style={{ borderColor: 'var(--brand-primary)', color: 'var(--brand-primary)' }}
               >
-                {/* Flame or Smoke */}
-                <div className="relative mb-1 flex h-9 w-6 items-end justify-center">
-                  {isLit ? (
-                    <motion.div
-                      animate={
-                        shouldReduceMotion
-                          ? undefined
-                          : {
-                              scale: [1, 1.12, 0.96, 1.08, 1],
-                              rotate: [-3, 3, -2, 2, 0],
-                            }
-                      }
-                      transition={{
-                        duration: 1.4,
-                        repeat: Infinity,
-                        delay: idx * 0.15,
-                      }}
-                      className="flex items-center justify-center"
-                    >
-                      <span
-                        className="absolute h-7 w-7 rounded-full blur-md"
-                        style={{ backgroundColor: 'rgba(255, 190, 90, 0.55)' }}
-                      />
-                      <Flame className="relative h-7 w-7 fill-amber-400 text-orange-500 drop-shadow" />
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      initial={{ opacity: 0.8, y: 0 }}
-                      animate={{ opacity: 0, y: -14 }}
-                      transition={{ duration: 0.9 }}
-                      className="h-3 w-3 rounded-full bg-neutral-300/80 blur-[1px]"
-                    />
-                  )}
-                </div>
-
-                {/* Wick */}
-                <div className="h-2 w-0.5 bg-neutral-700" />
-
-                {/* Candle Body */}
-                <div
-                  className="h-14 w-3.5 rounded-t-md border shadow-xs transition-transform group-hover:-translate-y-0.5 sm:w-4"
-                  style={{
-                    backgroundColor:
-                      idx % 2 === 0 ? 'var(--brand-primary)' : '#f4a261',
-                    borderColor: 'rgba(0,0,0,0.08)',
-                    opacity: isLit ? 1 : 0.72,
-                  }}
-                />
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                Relight Candles
               </button>
-            ))}
-          </div>
-
-          {/* Cake Top Frosting & Tiers (SVG) */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 340 165"
-            className="w-full max-w-[320px] drop-shadow-md"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            {/* Top layer */}
-            <rect x="60" y="18" width="220" height="52" rx="16" fill="#fde2e4" />
-            {/* Frosting drip */}
-            <path
-              d="M60 30 Q75 48 92 32 Q110 52 128 32 Q148 50 170 32 Q192 52 212 32 Q232 48 250 32 Q266 46 280 30 L280 18 Q280 10 264 10 L76 10 Q60 10 60 18 Z"
-              fill="#ffffff"
-            />
-            {/* Sprinkles */}
-            <circle cx="95" cy="22" r="2.8" fill="var(--brand-primary)" />
-            <circle cx="135" cy="20" r="2.8" fill="#f4a261" />
-            <circle cx="176" cy="23" r="2.8" fill="#84a59d" />
-            <circle cx="218" cy="20" r="2.8" fill="#e9c46a" />
-            <circle cx="250" cy="23" r="2.8" fill="var(--brand-primary)" />
-
-            {/* Bottom tier */}
-            <rect x="30" y="68" width="280" height="68" rx="20" fill="#fad2d8" />
-            <path
-              d="M30 82 Q55 104 82 82 Q110 106 140 82 Q170 104 200 82 Q230 106 258 82 Q285 104 310 82 L310 68 L30 68 Z"
-              fill="#fff7f8"
-            />
-            {/* Cake Stand */}
-            <rect x="14" y="136" width="312" height="12" rx="6" fill="#e5d5d8" />
-            <rect x="135" y="148" width="70" height="12" rx="5" fill="#d8c3c7" />
-          </svg>
+            </div>
+          ) : (
+            showBearGifs && (
+              <div
+                className="keepsake-card mx-auto inline-flex items-center gap-3 rounded-2xl border border-dashed px-4 py-2.5 lg:mx-0"
+                style={{ borderColor: 'var(--brand-border-accent, var(--brand-border))' }}
+              >
+                <motion.img
+                  src={resolvedSticker}
+                  alt="Cute bears celebrating with cake"
+                  loading="lazy"
+                  animate={shouldReduceMotion ? undefined : animationPreset?.stickerAnimate}
+                  transition={animationPreset?.stickerTransition}
+                  className="h-14 w-14 object-contain"
+                />
+                <span className="editorial-label text-[10px]" style={{ color: 'var(--brand-muted)' }}>
+                  Tap flames to blow ♡
+                </span>
+              </div>
+            )
+          )}
         </div>
 
-        {/* Wish Revealed Banner */}
-        {allBlown ? (
-          <motion.div
-            initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="mx-auto mt-6 max-w-lg rounded-2xl border p-6"
-            style={{
-              backgroundColor: 'var(--brand-soft)',
-              borderColor: 'var(--brand-border)',
-            }}
-          >
-            <div className="mb-2 flex items-center justify-center gap-2 font-semibold" style={{ color: 'var(--brand-primary)' }}>
-              <Sparkles className="h-5 w-5" aria-hidden="true" />
-              <span>Your Wish Is In Motion!</span>
-            </div>
-            <p className="text-sm leading-relaxed sm:text-base" style={{ color: 'var(--brand-ink)' }}>
-              {cakeWishMessage
-                ? cakeWishMessage
-                : `May every single dream you whispered come true this year, ${personName}. Here's to love, laughter, and magic ahead!`}
-            </p>
-            <button
-              type="button"
-              onClick={relightAll}
-              className="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-semibold transition hover:opacity-80 focus-visible:outline-none focus-visible:ring-2"
-              style={{
-                backgroundColor: 'var(--brand-surface)',
-                borderColor: 'var(--brand-border)',
-                color: 'var(--brand-ink)',
-              }}
+        {/* Right Cute Rounded Cake Stage */}
+        <div className="lg:col-span-7">
+          <div className="keepsake-card rounded-3xl p-2.5">
+            <div
+              className="flex flex-col items-center justify-center rounded-2xl border border-dashed px-4 py-10 sm:py-14"
+              style={{ borderColor: 'var(--brand-border-accent, var(--brand-border))' }}
             >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Relight Candles
-            </button>
-          </motion.div>
-        ) : (
-          <p className="mt-2 text-xs font-medium" style={{ color: 'var(--brand-muted)' }}>
-            Tip: Tap any candle flame above to blow it out.
-          </p>
-        )}
+              <BowDivider className="mb-6" />
+
+              {/* Candles Row */}
+              <div className="relative z-10 -mb-2 flex items-end justify-center gap-3 sm:gap-8">
+                {litCandles.map((isLit, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => blowCandle(idx)}
+                    aria-label={
+                      isLit
+                        ? `Candle ${idx + 1}, lit. Click to blow out.`
+                        : `Candle ${idx + 1}, blown out.`
+                    }
+                    aria-pressed={!isLit}
+                    className="group relative flex min-w-[44px] cursor-pointer flex-col items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-4"
+                  >
+                    <div className="relative mb-1 flex h-9 w-6 items-end justify-center">
+                      {isLit ? (
+                        <motion.div
+                          animate={
+                            shouldReduceMotion
+                              ? undefined
+                              : {
+                                  scale: [1, 1.1, 0.96, 1.08, 1],
+                                  rotate: [-2.5, 2.5, -1.5, 2, 0],
+                                }
+                          }
+                          transition={{
+                            duration: 1.5,
+                            repeat: Infinity,
+                            delay: idx * 0.14,
+                          }}
+                          className="flex items-center justify-center"
+                        >
+                          <span
+                            className="absolute h-7 w-7 rounded-full blur-md"
+                            style={{ backgroundColor: 'rgba(229, 152, 74, 0.45)' }}
+                          />
+                          <Flame className="relative h-7 w-7 fill-amber-400 text-orange-600" />
+                        </motion.div>
+                      ) : (
+                        <motion.div
+                          initial={{ opacity: 0.7, y: 0 }}
+                          animate={{ opacity: 0, y: -14 }}
+                          transition={{ duration: 0.9 }}
+                          className="h-2.5 w-2.5 rounded-full bg-stone-400/70 blur-[1px]"
+                        />
+                      )}
+                    </div>
+
+                    <div className="h-2 w-0.5 bg-stone-800" />
+
+                    <div
+                      className="h-16 w-3 rounded-t-sm border transition-transform group-hover:-translate-y-0.5 sm:w-3.5"
+                      style={{
+                        backgroundColor: idx % 2 === 0 ? 'var(--brand-primary)' : '#e6b868',
+                        borderColor: 'rgba(43, 31, 28, 0.12)',
+                        opacity: isLit ? 1 : 0.65,
+                      }}
+                    />
+                  </button>
+                ))}
+              </div>
+
+              {/* Cute Pastel Tiered Cake SVG */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 340 160"
+                className="w-full max-w-[320px]"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect x="64" y="18" width="212" height="50" rx="8" fill="#f9dbe2" stroke="#2b1f1c" strokeOpacity="0.14" />
+                <path
+                  d="M64 30 Q84 44 104 30 Q124 44 144 30 Q164 44 184 30 Q204 44 224 30 Q244 44 276 30 L276 18 L64 18 Z"
+                  fill="#ffffff"
+                />
+                <circle cx="104" cy="24" r="3" fill="var(--brand-primary)" />
+                <circle cx="144" cy="22" r="2.6" fill="#d6a456" />
+                <circle cx="184" cy="24" r="3" fill="var(--brand-primary)" />
+                <circle cx="224" cy="22" r="2.6" fill="#d6a456" />
+
+                <rect x="34" y="68" width="272" height="66" rx="10" fill="#f2e4dc" stroke="#2b1f1c" strokeOpacity="0.14" />
+                <path
+                  d="M34 80 Q64 98 94 80 Q124 98 154 80 Q184 98 214 80 Q244 98 274 80 Q290 92 306 80 L306 68 L34 68 Z"
+                  fill="#fffaf6"
+                />
+                {/* Cute hearts along middle tier */}
+                <text x="115" y="114" textAnchor="middle" fill="#b23a52" fontSize="13" opacity="0.7">♥</text>
+                <text x="170" y="114" textAnchor="middle" fill="#d6a456" fontSize="12" opacity="0.8">✦</text>
+                <text x="225" y="114" textAnchor="middle" fill="#b23a52" fontSize="13" opacity="0.7">♥</text>
+
+                {/* Pedestal Stand */}
+                <rect x="14" y="134" width="312" height="8" rx="4" fill="#2b1f1c" fillOpacity="0.12" />
+                <rect x="140" y="142" width="60" height="10" rx="4" fill="#2b1f1c" fillOpacity="0.16" />
+              </svg>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

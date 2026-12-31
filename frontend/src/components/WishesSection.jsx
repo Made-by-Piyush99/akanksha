@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Heart, MessageSquareHeart, Send } from 'lucide-react';
+import { Heart, Send } from 'lucide-react';
 import { api } from '../lib/api';
+import { StickerBadge } from './CuteDoodles';
 
 export function WishesSection({ wishes = [], personName, onWishAdded }) {
   const shouldReduceMotion = useReducedMotion();
@@ -28,19 +29,19 @@ export function WishesSection({ wishes = [], personName, onWishAdded }) {
       if (res.requiresApproval) {
         setStatusMsg({
           type: 'info',
-          text: 'Thank you! Your wish was sent and will appear after admin approval.',
+          text: 'Thank you — your sweet note has been sent for approval ♡',
         });
       } else {
         setStatusMsg({
           type: 'success',
-          text: 'Your birthday wish is now live on the wall!',
+          text: 'Your note is now pinned in the guestbook ♡',
         });
         onWishAdded?.(res.wish);
       }
     } catch (err) {
       setStatusMsg({
         type: 'error',
-        text: err.message || 'Could not submit your wish. Please try again.',
+        text: err.message || 'Could not submit your wish.',
       });
     } finally {
       setSubmitting(false);
@@ -48,167 +49,166 @@ export function WishesSection({ wishes = [], personName, onWishAdded }) {
   };
 
   return (
-    <section aria-labelledby="wishes-heading" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
-      <div className="mb-10 text-center">
+    <section
+      id="wishes"
+      aria-labelledby="wishes-heading"
+      className="border-b"
+      style={{ borderColor: 'var(--brand-border)' }}
+    >
+      <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-22">
         <div
-          className="mx-auto mb-3 inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-semibold uppercase tracking-wider"
-          style={{ backgroundColor: 'var(--brand-soft)', color: 'var(--brand-primary)' }}
+          className="mb-10 flex flex-wrap items-end justify-between gap-3 border-b pb-5"
+          style={{ borderColor: 'var(--brand-border)' }}
         >
-          <MessageSquareHeart className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Birthday Guestbook</span>
+          <div>
+            <StickerBadge icon="heart" className="mb-3">
+              09 / Guestbook
+            </StickerBadge>
+            <h2 id="wishes-heading" className="font-display text-4xl font-medium sm:text-6xl">
+              Wishes for <span className="italic font-normal">{personName}</span>
+            </h2>
+          </div>
+          <span className="editorial-label text-[10px]" style={{ color: 'var(--brand-muted)' }}>
+            {String(wishes.length).padStart(2, '0')} Signed Notes
+          </span>
         </div>
-        <h2 id="wishes-heading" className="font-display text-3xl font-semibold sm:text-5xl">
-          Wishes for {personName}
-        </h2>
-        <p className="mt-2 text-xs sm:text-sm" style={{ color: 'var(--brand-muted)' }}>
-          Warm notes from friends and family — add your own wish below!
-        </p>
-      </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
-        {/* Wishes Cards */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {wishes.length === 0 ? (
-            <div
-              className="col-span-full rounded-3xl border border-dashed p-10 text-center text-sm"
-              style={{
-                backgroundColor: 'var(--brand-surface)',
-                borderColor: 'var(--brand-border)',
-                color: 'var(--brand-muted)',
-              }}
-            >
-              No wishes yet — be the first to leave a birthday note!
-            </div>
-          ) : (
-            wishes.map((w, idx) => (
-              <motion.article
-                key={w.id}
-                initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-30px' }}
-                transition={{ duration: 0.4, delay: Math.min(idx * 0.04, 0.25) }}
-                className="flex flex-col justify-between rounded-3xl border p-5 shadow-xs"
-                style={{
-                  backgroundColor: 'var(--brand-surface)',
-                  borderColor: 'var(--brand-border)',
-                }}
-              >
-                <p className="mb-4 whitespace-pre-line text-sm leading-relaxed" style={{ color: 'var(--brand-ink)' }}>
-                  &ldquo;{w.message}&rdquo;
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
+          {/* Wishes Note Cards */}
+          <div className="space-y-4 lg:col-span-7">
+            {wishes.length === 0 ? (
+              <div className="keepsake-card rounded-3xl p-10 text-center">
+                <Heart className="mx-auto mb-2 h-6 w-6 opacity-50" style={{ color: 'var(--brand-primary)' }} />
+                <p className="text-sm italic" style={{ color: 'var(--brand-muted)' }}>
+                  No notes signed yet — write the first birthday wish for {personName}.
                 </p>
-                <div className="flex items-center justify-between border-t pt-3" style={{ borderColor: 'var(--brand-border)' }}>
-                  <div>
-                    <p className="font-display text-base font-semibold">{w.authorName}</p>
+              </div>
+            ) : (
+              wishes.map((w, idx) => (
+                <motion.article
+                  key={w.id}
+                  initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-30px' }}
+                  transition={{ duration: 0.4, delay: Math.min(idx * 0.04, 0.2) }}
+                  className="keepsake-card rounded-3xl p-6 sm:p-7"
+                >
+                  <p className="font-display mb-4 whitespace-pre-line text-xl italic leading-relaxed sm:text-2xl" style={{ color: 'var(--brand-ink)' }}>
+                    &ldquo;{w.message}&rdquo;
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="editorial-label text-[10px]" style={{ color: 'var(--brand-primary)' }}>
+                      ♡ {w.authorName}
+                    </span>
                     {w.relation && (
-                      <p className="text-xs" style={{ color: 'var(--brand-muted)' }}>
+                      <span
+                        className="rounded-full border px-2.5 py-0.5 editorial-label text-[9px]"
+                        style={{
+                          borderColor: 'var(--brand-border)',
+                          color: 'var(--brand-muted)',
+                        }}
+                      >
                         {w.relation}
-                      </p>
+                      </span>
                     )}
                   </div>
-                  <Heart className="h-4 w-4 shrink-0" style={{ color: 'var(--brand-primary)' }} aria-hidden="true" />
-                </div>
-              </motion.article>
-            ))
-          )}
-        </div>
+                </motion.article>
+              ))
+            )}
+          </div>
 
-        {/* Submit Wish Form */}
-        <form
-          onSubmit={handleSubmit}
-          className="h-fit space-y-3.5 rounded-3xl border p-6 shadow-xs"
-          style={{
-            backgroundColor: 'var(--brand-surface)',
-            borderColor: 'var(--brand-border)',
-          }}
-        >
-          <h3 className="font-display text-xl font-semibold">Write a Birthday Wish</h3>
+          {/* Cute Rounded Guestbook Form */}
+          <form
+            onSubmit={handleSubmit}
+            className="keepsake-card h-fit space-y-4 rounded-3xl p-6 sm:p-8 lg:col-span-5"
+          >
+            <div>
+              <span className="editorial-label text-[10px]" style={{ color: 'var(--brand-primary)' }}>
+                Leave A Sweet Note
+              </span>
+              <h3 className="font-display mt-1 text-2xl font-medium italic">
+                Sign the Guestbook
+              </h3>
+            </div>
 
-          {statusMsg && (
-            <div
-              role="status"
-              className="rounded-2xl border px-3.5 py-2.5 text-xs font-medium"
+            {statusMsg && (
+              <div
+                role="status"
+                className="rounded-2xl border px-4 py-3 text-xs font-medium"
+                style={{
+                  borderColor: statusMsg.type === 'error' ? '#b23a52' : 'var(--brand-border-accent, var(--brand-border))',
+                  backgroundColor: 'var(--brand-soft)',
+                  color: 'var(--brand-ink)',
+                }}
+              >
+                {statusMsg.text}
+              </div>
+            )}
+
+            <div>
+              <label htmlFor="wish-author" className="editorial-label mb-1.5 block text-[10px]" style={{ color: 'var(--brand-muted)' }}>
+                Your Name *
+              </label>
+              <input
+                id="wish-author"
+                type="text"
+                required
+                maxLength={60}
+                value={authorName}
+                onChange={(e) => setAuthorName(e.target.value)}
+                placeholder="e.g. Kabir"
+                className="min-h-11 w-full rounded-xl border px-3.5 py-2.5 text-base focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/20 sm:text-sm"
+                style={{ backgroundColor: 'var(--brand-bg)', borderColor: 'var(--brand-border)' }}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="wish-relation" className="editorial-label mb-1.5 block text-[10px]" style={{ color: 'var(--brand-muted)' }}>
+                Relation (Optional)
+              </label>
+              <input
+                id="wish-relation"
+                type="text"
+                maxLength={50}
+                value={relation}
+                onChange={(e) => setRelation(e.target.value)}
+                placeholder="e.g. Best Friend, Cousin"
+                className="min-h-11 w-full rounded-xl border px-3.5 py-2.5 text-base focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/20 sm:text-sm"
+                style={{ backgroundColor: 'var(--brand-bg)', borderColor: 'var(--brand-border)' }}
+              />
+            </div>
+
+            <div>
+              <label htmlFor="wish-message" className="editorial-label mb-1.5 block text-[10px]" style={{ color: 'var(--brand-muted)' }}>
+                Your Wish *
+              </label>
+              <textarea
+                id="wish-message"
+                rows={3}
+                required
+                maxLength={500}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder={`Write a birthday note for ${personName}...`}
+                className="w-full rounded-xl border px-3.5 py-2.5 text-base focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/20 sm:text-sm"
+                style={{ backgroundColor: 'var(--brand-bg)', borderColor: 'var(--brand-border)' }}
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-3 editorial-label text-[10px] shadow-[0_10px_24px_-10px_rgba(178,58,82,0.5)] transition hover:opacity-92 disabled:opacity-60"
               style={{
-                backgroundColor: statusMsg.type === 'error' ? '#fff1f2' : 'var(--brand-soft)',
-                borderColor: statusMsg.type === 'error' ? '#fda4af' : 'var(--brand-border)',
-                color: statusMsg.type === 'error' ? '#9f1239' : 'var(--brand-ink)',
+                backgroundColor: 'var(--brand-primary)',
+                color: 'var(--brand-on-primary)',
               }}
             >
-              {statusMsg.text}
-            </div>
-          )}
-
-          <div>
-            <label htmlFor="wish-author" className="mb-1 block text-xs font-medium">
-              Your Name *
-            </label>
-            <input
-              id="wish-author"
-              type="text"
-              required
-              maxLength={60}
-              value={authorName}
-              onChange={(e) => setAuthorName(e.target.value)}
-              placeholder="e.g. Kabir"
-              className="min-h-11 w-full rounded-xl border px-3.5 py-2 text-sm focus:outline-none focus:ring-2"
-              style={{
-                backgroundColor: 'var(--brand-bg)',
-                borderColor: 'var(--brand-border)',
-              }}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="wish-relation" className="mb-1 block text-xs font-medium">
-              Relation (Optional)
-            </label>
-            <input
-              id="wish-relation"
-              type="text"
-              maxLength={50}
-              value={relation}
-              onChange={(e) => setRelation(e.target.value)}
-              placeholder="e.g. Best Friend, Cousin"
-              className="min-h-11 w-full rounded-xl border px-3.5 py-2 text-sm focus:outline-none focus:ring-2"
-              style={{
-                backgroundColor: 'var(--brand-bg)',
-                borderColor: 'var(--brand-border)',
-              }}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="wish-message" className="mb-1 block text-xs font-medium">
-              Your Wish *
-            </label>
-            <textarea
-              id="wish-message"
-              rows={3}
-              required
-              maxLength={500}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder={`Write something sweet for ${personName}...`}
-              className="w-full rounded-xl border px-3.5 py-2 text-sm focus:outline-none focus:ring-2"
-              style={{
-                backgroundColor: 'var(--brand-bg)',
-                borderColor: 'var(--brand-border)',
-              }}
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={submitting}
-            className="inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold shadow-xs transition hover:opacity-95 disabled:opacity-60"
-            style={{
-              backgroundColor: 'var(--brand-primary)',
-              color: 'var(--brand-on-primary)',
-            }}
-          >
-            <Send className="h-4 w-4" aria-hidden="true" />
-            {submitting ? 'Sending...' : 'Post Wish'}
-          </button>
-        </form>
+              <Send className="h-3.5 w-3.5" aria-hidden="true" />
+              {submitting ? 'Sending...' : 'Publish Note ♡'}
+            </button>
+          </form>
+        </div>
       </div>
     </section>
   );

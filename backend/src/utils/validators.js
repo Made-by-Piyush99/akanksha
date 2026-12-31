@@ -182,3 +182,51 @@ export const publicWishSchema = z.object({
 export const wishModerationSettingsSchema = z.object({
   wishesRequireApproval: z.boolean(),
 });
+
+export const unlockPinSchema = z.object({
+  pin: z.string().trim().regex(/^\d{4}$/, 'Please enter a 4-digit PIN.'),
+});
+
+export const kawaiiFunSchema = z.object({
+  lockEnabled: z.boolean(),
+  newPin: z
+    .string()
+    .trim()
+    .refine((v) => v === '' || /^\d{4}$/.test(v), 'PIN must be exactly 4 digits.')
+    .optional()
+    .default(''),
+  lockHint: z.string().trim().min(1, 'Lock hint is required').max(140),
+  openWhen: z
+    .array(
+      z.object({
+        id: z.string().trim().min(1).max(32),
+        label: z.string().trim().min(1).max(60),
+        theme: z.enum(['rose', 'lavender', 'butter', 'mint']).default('rose'),
+        character: z.string().trim().min(1).max(40).default('panda-wave'),
+        title: z.string().trim().min(1).max(100),
+        message: z.string().trim().min(1).max(1200),
+      })
+    )
+    .min(1)
+    .max(6),
+  wheelPrizes: z
+    .array(
+      z.object({
+        label: z.string().trim().min(1).max(40),
+        color: z.string().trim().regex(hexColorRegex),
+      })
+    )
+    .min(4)
+    .max(8),
+  giftBoxes: z
+    .array(
+      z.object({
+        id: z.string().trim().min(1).max(32),
+        title: z.string().trim().min(1).max(80),
+        badge: z.string().trim().min(1).max(40),
+        character: z.string().trim().min(1).max(40).default('panda-wave'),
+        message: z.string().trim().min(1).max(400),
+      })
+    )
+    .length(3),
+});

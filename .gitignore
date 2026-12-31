@@ -7,3 +7,4 @@ backend/uploads/
 backend/.env
 frontend/dist/
 frontend/.env
+*.apk

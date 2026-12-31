@@ -19,6 +19,7 @@ import {
   animationsSchema,
   birthdayDetailsSchema,
   changePasswordSchema,
+  kawaiiFunSchema,
   letterSchema,
   loginSchema,
   musicSettingsSchema,
@@ -62,6 +63,7 @@ import {
   updateAnimations,
   updateBirthdayDetails,
   updateGalleryPhoto,
+  updateKawaiiFunSettings,
   updateLetter,
   updateMusicSettings,
   updateProfilePhoto,
@@ -492,6 +494,15 @@ adminRouter.put(
   asyncHandler(async (req, res) => {
     const input = animationsSchema.parse(req.body);
     const updated = await updateAnimations(input);
+    res.json({ success: true, data: updated });
+  })
+);
+
+adminRouter.put(
+  '/kawaii-fun',
+  asyncHandler(async (req, res) => {
+    const input = kawaiiFunSchema.parse(req.body);
+    const updated = await updateKawaiiFunSettings(input);
     res.json({ success: true, data: updated });
   })
 );

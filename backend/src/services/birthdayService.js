@@ -3,7 +3,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcryptjs';
 import { db } from '../db/database.js';
-import { DEFAULT_VISIBLE_SECTIONS } from '../db/seed.js';
+import {
+  DEFAULT_GIFT_BOXES,
+  DEFAULT_OPEN_WHEN,
+  DEFAULT_VISIBLE_SECTIONS,
+  DEFAULT_WHEEL_PRIZES,
+} from '../db/seed.js';
 import { storageService } from './storageService.js';
 import { AppError } from '../utils/errors.js';
 
@@ -102,6 +107,15 @@ export function mapNoteDto(row) {
   };
 }
 
+function parseJsonArray(raw, fallback) {
+  try {
+    const parsed = JSON.parse(raw || '[]');
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export function mapSettingsDto(row) {
   if (!row) return null;
   const visibleSections = parseVisibleSections(row.visible_sections);
@@ -158,6 +172,14 @@ export function mapSettingsDto(row) {
         row.scratch_reward || '1 Free Coffee, Cake & Long Drive Pass — Redeemable Anytime!',
     },
     wishesRequireApproval: Boolean(row.wishes_require_approval),
+    lock: {
+      enabled: row.lock_enabled === undefined ? true : Boolean(row.lock_enabled),
+      hint: row.lock_hint || 'Akanksha ki birthday date (DDMM — e.g. 0701)',
+      hasPin: Boolean(row.lock_pin_hash),
+    },
+    openWhen: parseJsonArray(row.open_when_json, DEFAULT_OPEN_WHEN),
+    wheelPrizes: parseJsonArray(row.wheel_prizes_json, DEFAULT_WHEEL_PRIZES),
+    giftBoxes: parseJsonArray(row.gift_boxes_json, DEFAULT_GIFT_BOXES),
     footer: {
       text: row.footer_text,
       author: row.footer_author,
@@ -895,4 +917,44 @@ export async function changeAdminPassword(adminId, currentPassword, newPassword)
     `UPDATE admins SET password_hash = ?, updated_at = datetime('now') WHERE id = ?`,
     [nextHash, adminId]
   );
+}
+
+export async function verifyLockPin(pin) {
+  const row = await getRawSettings();
+  if (!row.lock_enabled || !row.lock_pin_hash) {
+    return { unlocked: true };
+  }
+  const ok = await bcrypt.compare(pin, row.lock_pin_hash);
+  if (!ok) {
+    throw new AppError(401, 'WRONG_PIN', 'Oops, galat passcode! Hint dekh kar phir try karo.');
+  }
+  return { unlocked: true };
+}
+
+export async function updateKawaiiFunSettings(input) {
+  const current = await getRawSettings();
+  let nextPinHash = current.lock_pin_hash || '';
+  if (input.newPin && /^\d{4}$/.test(input.newPin)) {
+    nextPinHash = await bcrypt.hash(input.newPin, 10);
+  }
+  await db.run(
+    `UPDATE birthday_settings
+     SET lock_enabled = ?,
+         lock_pin_hash = ?,
+         lock_hint = ?,
+         open_when_json = ?,
+         wheel_prizes_json = ?,
+         gift_boxes_json = ?,
+         updated_at = datetime('now')
+     WHERE id = 1`,
+    [
+      input.lockEnabled ? 1 : 0,
+      nextPinHash,
+      input.lockHint,
+      JSON.stringify(input.openWhen),
+      JSON.stringify(input.wheelPrizes),
+      JSON.stringify(input.giftBoxes),
+    ]
+  );
+  return mapSettingsDto(await getRawSettings());
 }

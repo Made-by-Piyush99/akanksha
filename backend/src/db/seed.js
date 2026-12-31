@@ -24,6 +24,81 @@ function getDefaultBirthdayDate() {
   return `${yyyy}-${mm}-${dd}`;
 }
 
+export const DEFAULT_OPEN_WHEN = [
+  {
+    id: 'sad',
+    label: "When you're sad",
+    theme: 'lavender',
+    character: 'cat-purr',
+    title: 'Take a Deep Breath, Sunshine',
+    message:
+      'Agar kabhi mood off ho ya thoda low feel ho, bas itna yaad rakhna ki tumhari smile duniya ki sabse khoobsurat cheez hai. Ek garam chai/coffee piyo, thoda rest karo, aur mujhe ping kar dena — main hamesha sunne ke liye yahin hoon.',
+  },
+  {
+    id: 'miss',
+    label: 'When you miss me',
+    theme: 'rose',
+    character: 'panda-wave',
+    title: 'Sending One Giant Panda Hug',
+    message:
+      'Aankhein band karke socho ek soft teddy + panda hug mil raha hai right now! Distance chahe kitna bhi ho, hamari yaadein aur hasi hamesha ek message door hain. Jaldi milenge, promise!',
+  },
+  {
+    id: 'smile',
+    label: 'When you need a smile',
+    theme: 'butter',
+    character: 'trio-party',
+    title: 'Emergency Cute Alert!',
+    message:
+      'Reminder: Tum bahut cute ho, tumhari hassi sabse pyaari hai, aur aaj bhi panda, bear aur cat teeno tumhare liye cheer kar rahe hain! Chalo ab ek chhoti si smile do please.',
+  },
+  {
+    id: 'night',
+    label: 'On your birthday night',
+    theme: 'mint',
+    character: 'panda-happy',
+    title: 'Before You Sleep Tonight',
+    message:
+      'I hope aaj ka din bilkul magical raha ho. Sone se pehle ek sweet wish maangna — main dua karta hoon ki aane wala har ek din tumhare liye nayi khushiyan, sukoon aur dher saare dreams laaye. Happy Birthday Akanksha!',
+  },
+];
+
+export const DEFAULT_WHEEL_PRIZES = [
+  { label: 'Coffee Date', color: '#f9ccd8' },
+  { label: 'Ice Cream', color: '#fae4b0' },
+  { label: 'Pizza Party', color: '#cdebdc' },
+  { label: 'Movie Night', color: '#dfd2f2' },
+  { label: 'Long Drive', color: '#fbd8c3' },
+  { label: 'Chocolate Box', color: '#f7d6e6' },
+];
+
+export const DEFAULT_GIFT_BOXES = [
+  {
+    id: 'bouquet',
+    title: 'Rose & Lotus Bouquet',
+    badge: 'Gift 01 · Flowers',
+    character: 'panda-wave',
+    message:
+      'A blooming virtual bouquet picked just for your birthday — fresh, sweet, and never wilting!',
+  },
+  {
+    id: 'hug',
+    title: 'Infinite Teddy Hug Pass',
+    badge: 'Gift 02 · Warmth',
+    character: 'bear-letter',
+    message:
+      'Redeemable for unlimited warm hugs, head pats, and instant comfort whenever you need it.',
+  },
+  {
+    id: 'promise',
+    title: 'A Special Promise',
+    badge: 'Gift 03 · Forever',
+    character: 'cat-purr',
+    message:
+      'Promise to listen to all your stories, share the best snacks, and cheer the loudest for your dreams.',
+  },
+];
+
 export async function seedDefaultContent() {
   const existing = await db.get('SELECT id FROM birthday_settings WHERE id = 1');
   if (!existing) {
@@ -58,7 +133,7 @@ export async function seedDefaultContent() {
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         1,
-        'Ananya',
+        'Akanksha',
         getDefaultBirthdayDate(),
         'Asia/Kolkata',
         'Wishing you a year wrapped in warmth, laughter, and quiet magic.',
@@ -66,7 +141,7 @@ export async function seedDefaultContent() {
         'Someone Who Adores You',
         null,
         'A Note Written Just For You',
-        'Dear Ananya,\n\nLooking back at all the memories we have shared, it is impossible not to smile. Thank you for every late-night laugh, every thoughtful gesture, and every moment you made brighter just by being yourself.\n\nNo matter how many birthdays pass, you deserve the warmest celebrations and the sweetest surprises.\n\nHappy Birthday, always.',
+        'Dear Akanksha,\n\nLooking back at all the memories we have shared, it is impossible not to smile. Thank you for every late-night laugh, every thoughtful gesture, and every moment you made brighter just by being yourself.\n\nNo matter how many birthdays pass, you deserve the warmest celebrations and the sweetest surprises.\n\nHappy Birthday, always.',
         'One Last Little Surprise',
         'Check your favorite spot tonight — there is a handwritten note and a little gift waiting just for you. Happy Birthday! Here is to making even brighter memories together.',
         null,
@@ -193,6 +268,43 @@ export async function seedDefaultContent() {
         'My Note',
       ]
     );
+  }
+
+  // Seed default hashed lock PIN (0701) & cute fun JSON defaults if missing
+  const settingsRow = await db.get(
+    'SELECT birthday_date, lock_pin_hash, open_when_json, wheel_prizes_json, gift_boxes_json FROM birthday_settings WHERE id = 1'
+  );
+  if (settingsRow) {
+    if (!settingsRow.lock_pin_hash) {
+      let defaultPin = '0701';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(settingsRow.birthday_date || '')) {
+        const [, mm, dd] = settingsRow.birthday_date.split('-');
+        defaultPin = `${dd}${mm}`;
+      }
+      const pinHash = await bcrypt.hash(defaultPin, 10);
+      await db.run(
+        `UPDATE birthday_settings SET lock_pin_hash = ? WHERE id = 1`,
+        [pinHash]
+      );
+    }
+    if (!settingsRow.open_when_json) {
+      await db.run(
+        `UPDATE birthday_settings SET open_when_json = ? WHERE id = 1`,
+        [JSON.stringify(DEFAULT_OPEN_WHEN)]
+      );
+    }
+    if (!settingsRow.wheel_prizes_json) {
+      await db.run(
+        `UPDATE birthday_settings SET wheel_prizes_json = ? WHERE id = 1`,
+        [JSON.stringify(DEFAULT_WHEEL_PRIZES)]
+      );
+    }
+    if (!settingsRow.gift_boxes_json) {
+      await db.run(
+        `UPDATE birthday_settings SET gift_boxes_json = ? WHERE id = 1`,
+        [JSON.stringify(DEFAULT_GIFT_BOXES)]
+      );
+    }
   }
 
   // Optional one-time admin bootstrap from environment variables (ideal for Render Free Tier without Shell)

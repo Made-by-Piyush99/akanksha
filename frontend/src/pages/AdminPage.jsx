@@ -9,6 +9,7 @@ import {
   Music,
   Sparkles,
   BellRing,
+  Lock,
   LogOut,
   ExternalLink,
   CheckCircle2,
@@ -23,6 +24,7 @@ import { LetterSurpriseTab } from '../components/admin/LetterSurpriseTab';
 import { GamesWishesTab } from '../components/admin/GamesWishesTab';
 import { AnimationsMediaTab } from '../components/admin/AnimationsMediaTab';
 import { NotificationsNotesTab } from '../components/admin/NotificationsNotesTab';
+import { KawaiiFunTab } from '../components/admin/KawaiiFunTab';
 import { ThemeSettingsTab } from '../components/admin/ThemeSettingsTab';
 import { MusicSettingsTab } from '../components/admin/MusicSettingsTab';
 
@@ -32,6 +34,7 @@ const TABS = [
   { id: 'gallery', label: 'Gallery Manager', icon: Images },
   { id: 'letter', label: 'Letter & Surprise', icon: Mail },
   { id: 'animations', label: 'Animations, GIFs & Welcome', icon: Sparkles },
+  { id: 'kawaii', label: 'Lock Screen & Fun', icon: Lock },
   { id: 'app', label: 'App Alerts & Notes', icon: BellRing },
   { id: 'games', label: 'Games, Wishes & Security', icon: Gamepad2 },
   { id: 'theme', label: 'Theme Settings', icon: Palette },
@@ -146,15 +149,17 @@ export function AdminPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[#fdf8f5] text-[#2b2124]">
+    <div className="min-h-[100dvh] bg-[#f9f5ef] text-[#1c1614]">
       {/* Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#edd7d9] bg-white/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[#1c1614]/15 bg-[#f9f5ef]/92 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
           <div className="min-w-0">
-            <h1 className="font-display truncate text-xl font-semibold sm:text-2xl">
-              Birthday Surprise Admin
+            <h1 className="font-display truncate text-xl font-medium italic sm:text-2xl">
+              Editorial Admin Desk
             </h1>
-            <p className="text-xs text-[#6c5a5f]">Signed in as {adminUser.username}</p>
+            <p className="editorial-label text-[10px] text-[#665852]">
+              Signed in as {adminUser.username}
+            </p>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
@@ -162,17 +167,17 @@ export function AdminPage() {
               href="/"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#edd7d9] bg-[#fdf8f5] px-3.5 py-2 text-xs font-semibold text-[#2b2124] transition hover:bg-[#fae9eb]"
+              className="inline-flex min-h-10 items-center gap-1.5 border border-[#1c1614]/20 bg-[#fcfaf6] px-3.5 py-2 editorial-label text-[10px] text-[#1c1614] transition hover:border-[#9b2c35]"
             >
-              <ExternalLink className="h-3.5 w-3.5 text-[#e06d78]" />
-              <span className="hidden sm:inline">Preview Public Site</span>
+              <ExternalLink className="h-3.5 w-3.5 text-[#9b2c35]" />
+              <span className="hidden sm:inline">Preview Issue</span>
               <span className="sm:hidden">Preview</span>
             </a>
 
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[#edd7d9] px-3.5 py-2 text-xs font-semibold text-[#6c5a5f] transition hover:bg-rose-50 hover:text-rose-700"
+              className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 border border-[#1c1614]/20 px-3.5 py-2 editorial-label text-[10px] text-[#665852] transition hover:border-[#9b2c35] hover:text-[#9b2c35]"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span className="hidden xs:inline sm:inline">Log Out</span>
@@ -186,7 +191,7 @@ export function AdminPage() {
         {/* Navigation */}
         <nav
           aria-label="Admin sections"
-          className="flex snap-x gap-2 overflow-x-auto pb-2 lg:flex-col lg:pb-0"
+          className="flex snap-x gap-1.5 overflow-x-auto pb-2 lg:flex-col lg:pb-0"
         >
           {TABS.map((tab) => {
             const Icon = tab.icon;
@@ -196,10 +201,10 @@ export function AdminPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`flex min-h-11 shrink-0 snap-start cursor-pointer items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition ${
+                className={`flex min-h-11 shrink-0 snap-start cursor-pointer items-center gap-3 border px-4 py-3 text-left text-xs font-medium tracking-wide transition ${
                   active
-                    ? 'bg-[#e06d78] text-white shadow-xs'
-                    : 'bg-white text-[#2b2124] hover:bg-[#fae9eb]'
+                    ? 'border-[#1c1614] bg-[#1c1614] text-[#f9f5ef]'
+                    : 'border-[#1c1614]/12 bg-[#fcfaf6] text-[#1c1614] hover:border-[#9b2c35]'
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
@@ -255,6 +260,13 @@ export function AdminPage() {
           )}
           {activeTab === 'animations' && (
             <AnimationsMediaTab
+              settings={settings}
+              onUpdated={handleSettingsUpdated}
+              notify={notify}
+            />
+          )}
+          {activeTab === 'kawaii' && (
+            <KawaiiFunTab
               settings={settings}
               onUpdated={handleSettingsUpdated}
               notify={notify}

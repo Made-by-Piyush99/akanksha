@@ -1,7 +1,8 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { Calendar, Sparkles } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { resolveMediaUrl } from '../lib/api';
 import { formatBirthdayDateDisplay } from '../lib/timezoneCountdown';
+import { StickerBadge, WashiTape } from './CuteDoodles';
 
 export function HeroSection({ data, stickerUrl, showBearGifs = true, animationPreset }) {
   const shouldReduceMotion = useReducedMotion();
@@ -11,120 +12,171 @@ export function HeroSection({ data, stickerUrl, showBearGifs = true, animationPr
 
   return (
     <header
-      className="relative overflow-hidden border-b px-4 pb-14 pt-16 sm:px-6 sm:pb-24 sm:pt-24"
-      style={{
-        borderColor: 'var(--brand-border)',
-        background:
-          'linear-gradient(180deg, var(--brand-soft) 0%, var(--brand-bg) 100%)',
-      }}
+      id="top"
+      className="border-b"
+      style={{ borderColor: 'var(--brand-border)' }}
     >
-      <div className="mx-auto flex max-w-5xl flex-col items-center text-center">
-        {profileUrl ? (
-          <motion.div
-            initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={animationPreset?.cardTransition || { duration: 0.6 }}
-            className="relative mb-7"
-          >
-            <div
-              className="relative h-36 w-36 overflow-hidden rounded-full border-4 shadow-xl sm:h-44 sm:w-44"
-              style={{ borderColor: 'var(--brand-surface)' }}
-            >
-              <img
-                src={profileUrl}
-                alt={`${data.personName}'s portrait`}
-                className="h-full w-full object-cover"
-              />
-            </div>
-            {showBearGifs && (
-              <motion.img
-                src={resolvedSticker}
-                alt="Cheering birthday bears"
-                animate={shouldReduceMotion ? undefined : animationPreset?.stickerAnimate}
-                transition={animationPreset?.stickerTransition}
-                className="absolute -bottom-3 -right-10 h-20 w-20 object-contain drop-shadow-sm sm:-right-12 sm:h-24 sm:w-24"
-              />
-            )}
-          </motion.div>
-        ) : (
-          showBearGifs && (
-            <motion.div
-              initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={animationPreset?.cardTransition || { duration: 0.6 }}
-              className="mb-4"
-            >
-              <motion.img
-                src={resolvedSticker}
-                alt="Cute cheering birthday bears"
-                animate={shouldReduceMotion ? undefined : animationPreset?.stickerAnimate}
-                transition={animationPreset?.stickerTransition}
-                className="h-32 w-32 object-contain sm:h-40 sm:w-40"
-              />
-            </motion.div>
-          )
-        )}
+      <div className="mx-auto max-w-6xl px-5 pb-14 pt-8 sm:px-8 sm:pb-20 sm:pt-14">
+        {/* Top editorial index line */}
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-2.5 sm:mb-8">
+          <StickerBadge icon="sparkle">01 / Opening Portrait</StickerBadge>
+          <span className="editorial-label text-[10px]" style={{ color: 'var(--brand-muted)' }}>
+            {formattedDate}
+          </span>
+        </div>
 
-        <motion.div
+        {/* Display Masthead Headline */}
+        <motion.h1
           initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.05 }}
-          className="mb-5 inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-sm font-medium shadow-xs"
-          style={{
-            backgroundColor: 'var(--brand-surface)',
-            borderColor: 'var(--brand-border)',
-            color: 'var(--brand-primary)',
-          }}
-        >
-          <Calendar className="h-4 w-4" aria-hidden="true" />
-          <span>{formattedDate}</span>
-        </motion.div>
-
-        <motion.h1
-          initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.12 }}
-          className="font-display mb-6 max-w-4xl text-4xl font-semibold tracking-tight sm:text-6xl lg:text-7xl"
+          transition={animationPreset?.cardTransition || { duration: 0.55 }}
+          className="font-display mb-8 text-[2.9rem] font-medium leading-[0.98] tracking-tight sm:mb-12 sm:text-7xl lg:text-[5.8rem]"
         >
           Happy Birthday,{' '}
-          <span className="italic" style={{ color: 'var(--brand-primary)' }}>
-            {data.personName}
+          <span className="italic font-normal" style={{ color: 'var(--brand-primary)' }}>
+            {data.personName}.
           </span>
-          !
         </motion.h1>
 
-        <motion.p
-          initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.2 }}
-          className="mb-5 max-w-2xl text-lg font-medium sm:text-xl"
-          style={{ color: 'var(--brand-ink)' }}
-        >
-          {data.shortGreeting}
-        </motion.p>
+        {/* Asymmetric Editorial Spread */}
+        <div className="grid grid-cols-1 items-start gap-9 lg:grid-cols-12 lg:gap-14">
+          {/* Cute Polaroid Portrait Column */}
+          <div className="mx-auto w-full max-w-[330px] sm:max-w-[380px] lg:col-span-5 lg:mx-0 lg:max-w-none">
+            {profileUrl ? (
+              <figure className="relative">
+                <div className="polaroid-card relative rounded-2xl p-2.5 pb-6 sm:p-3 sm:pb-7 lg:-rotate-1 lg:transition-transform lg:duration-500 lg:hover:rotate-0">
+                  <WashiTape
+                    color="gold"
+                    rotate={-4}
+                    className="absolute -top-3 left-1/2 z-10 -translate-x-1/2"
+                  />
+                  <div className="aspect-[4/5] w-full overflow-hidden rounded-xl bg-black/5">
+                    <img
+                      src={profileUrl}
+                      alt={`${data.personName}'s portrait`}
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </div>
+                  <figcaption className="mt-3 flex items-center justify-between px-1">
+                    <span className="font-display text-lg italic" style={{ color: 'var(--brand-ink)' }}>
+                      Golden Hour
+                    </span>
+                    <span className="editorial-label text-[9px]" style={{ color: 'var(--brand-primary)' }}>
+                      Plate 00 ♡
+                    </span>
+                  </figcaption>
+                </div>
 
-        <motion.p
-          initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.28 }}
-          className="max-w-2xl text-base leading-relaxed sm:text-lg"
-          style={{ color: 'var(--brand-muted)' }}
-        >
-          {data.mainMessage}
-        </motion.p>
+                {/* Floating sparkle corner badge */}
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-3 -left-3 flex h-10 w-10 items-center justify-center rounded-full border shadow-sm"
+                  style={{
+                    backgroundColor: 'var(--brand-surface)',
+                    borderColor: 'var(--brand-border-accent, var(--brand-border))',
+                    color: 'var(--brand-primary)',
+                  }}
+                >
+                  <Sparkles className="h-4 w-4" />
+                </span>
+              </figure>
+            ) : (
+              showBearGifs && (
+                <div
+                  className="polaroid-card flex aspect-[4/5] items-center justify-center rounded-2xl p-8"
+                >
+                  <img
+                    src={resolvedSticker}
+                    alt="Celebrating birthday bears"
+                    className="h-44 w-44 object-contain"
+                  />
+                </div>
+              )
+            )}
+          </div>
 
-        <motion.div
-          aria-hidden="true"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4 }}
-          className="mt-8 flex items-center gap-2 text-xs uppercase tracking-[0.2em]"
-          style={{ color: 'var(--brand-muted)' }}
-        >
-          <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--brand-primary)' }} />
-          <span>Scroll down to celebrate</span>
-          <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--brand-primary)' }} />
-        </motion.div>
+          {/* Editorial Copy Column */}
+          <div className="flex flex-col justify-between lg:col-span-7 lg:pt-6">
+            <motion.blockquote
+              initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.1 }}
+              className="font-display mb-6 border-l-2 pl-5 text-2xl font-normal italic leading-snug sm:mb-8 sm:pl-6 sm:text-4xl"
+              style={{
+                borderColor: 'var(--brand-primary)',
+                color: 'var(--brand-ink)',
+              }}
+            >
+              &ldquo;{data.shortGreeting}&rdquo;
+            </motion.blockquote>
+
+            <motion.p
+              initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.18 }}
+              className="mb-8 max-w-xl text-base leading-relaxed sm:mb-10 sm:text-lg sm:leading-8"
+              style={{ color: 'var(--brand-muted)' }}
+            >
+              {data.mainMessage}
+            </motion.p>
+
+            {/* Cute Rounded Metadata Ledger */}
+            <dl
+              className="grid grid-cols-2 gap-4 rounded-2xl border p-5 sm:grid-cols-3 sm:gap-6 sm:p-6"
+              style={{
+                backgroundColor: 'var(--brand-surface)',
+                borderColor: 'var(--brand-border)',
+              }}
+            >
+              <div>
+                <dt className="editorial-label mb-1 text-[10px]" style={{ color: 'var(--brand-muted)' }}>
+                  Honoree
+                </dt>
+                <dd className="font-display text-xl font-medium">{data.personName}</dd>
+              </div>
+              <div>
+                <dt className="editorial-label mb-1 text-[10px]" style={{ color: 'var(--brand-muted)' }}>
+                  Date
+                </dt>
+                <dd className="font-display text-xl font-medium">{formattedDate}</dd>
+              </div>
+              <div className="col-span-2 sm:col-span-1">
+                <dt className="editorial-label mb-1 text-[10px]" style={{ color: 'var(--brand-muted)' }}>
+                  From
+                </dt>
+                <dd className="font-display text-xl font-medium italic" style={{ color: 'var(--brand-primary)' }}>
+                  {data.senderName}
+                </dd>
+              </div>
+            </dl>
+
+            {/* Adorable Bear Editors' Stamp Card */}
+            {showBearGifs && profileUrl && (
+              <div
+                className="keepsake-card mt-6 flex w-full items-center gap-4 rounded-2xl border border-dashed px-4 py-3 sm:mt-8 sm:w-fit"
+                style={{
+                  borderColor: 'var(--brand-border-accent, var(--brand-border))',
+                }}
+              >
+                <motion.img
+                  src={resolvedSticker}
+                  alt="Cheering birthday bears"
+                  animate={shouldReduceMotion ? undefined : animationPreset?.stickerAnimate}
+                  transition={animationPreset?.stickerTransition}
+                  className="h-14 w-14 shrink-0 object-contain"
+                />
+                <div>
+                  <span className="editorial-label block text-[10px]" style={{ color: 'var(--brand-primary)' }}>
+                    Editors&apos; Stamp ♡
+                  </span>
+                  <span className="font-display text-base italic sm:text-lg" style={{ color: 'var(--brand-muted)' }}>
+                    Cheering for your brightest year yet.
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     </header>
   );

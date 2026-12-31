@@ -103,6 +103,8 @@ export function uploadWithProgress(path, formData, onProgress) {
 
 export const api = {
   getPublicBirthday: () => request('/api/public/birthday'),
+  unlockPasscode: (pin) =>
+    request('/api/public/unlock', { method: 'POST', body: { pin } }),
   submitPublicWish: (data) =>
     request('/api/public/wishes', { method: 'POST', body: data }),
   getSetupStatus: () => request('/api/admin/setup-status'),
@@ -182,6 +184,8 @@ export const api = {
     request('/api/admin/welcome-cake', { method: 'PUT', body: data }),
   updateAnimations: (data) =>
     request('/api/admin/animations', { method: 'PUT', body: data }),
+  updateKawaiiFun: (data) =>
+    request('/api/admin/kawaii-fun', { method: 'PUT', body: data }),
   uploadSticker: (slot, formData, onProgress) =>
     uploadWithProgress(`/api/admin/stickers/${slot}`, formData, onProgress),
   deleteSticker: (slot) =>
